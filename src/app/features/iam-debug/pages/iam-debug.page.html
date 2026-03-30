@@ -1,0 +1,138 @@
+<app-page-header
+  title="Debug IAM"
+  subtitle="Analyse pédagogique d’un contrôle d’accès via POST /iam/debug-access"
+></app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des référentiels..." />
+} @else {
+  <div class="page-grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Requête d’analyse</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+          <mat-form-field>
+            <mat-label>User</mat-label>
+            <mat-select formControlName="userId">
+              @for (user of users(); track user._id) {
+                <mat-option [value]="user._id">{{ user.email }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ getError('userId') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>System role</mat-label>
+            <mat-select formControlName="systemRole">
+              <mat-option value="admin">admin</mat-option>
+              <mat-option value="user">user</mat-option>
+            </mat-select>
+            <mat-error>{{ getError('systemRole') }}</mat-error>
+          </mat-form-field>
+
+          <div class="grid-2">
+            <mat-form-field>
+              <mat-label>Action</mat-label>
+              <input matInput formControlName="action" />
+              <mat-error>{{ getError('action') }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Resource</mat-label>
+              <input matInput formControlName="resource" />
+              <mat-error>{{ getError('resource') }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field>
+            <mat-label>Node (optionnel)</mat-label>
+            <mat-select formControlName="nodeId">
+              <mat-option [value]="null">Aucun</mat-option>
+              @for (node of nodes(); track node._id) {
+                <mat-option [value]="node._id">{{ node.name }} — {{ node.path }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>resourceData JSON</mat-label>
+            <textarea matInput rows="12" formControlName="resourceDataText"></textarea>
+          </mat-form-field>
+
+          @if (jsonError()) {
+            <div class="json-error">{{ jsonError() }}</div>
+          }
+
+          <div class="actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+              {{ submitting() ? 'Analyse...' : 'Analyser l’accès' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="result-stack">
+      @if (response()) {
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Décision finale</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            @if (finalDecision() !== null) {
+              <app-status-chip
+                [label]="finalDecision() ? 'ALLOW' : 'DENY'"
+                [color]="finalDecision() ? 'success' : 'warn'"
+              />
+            } @else {
+              <app-status-chip
+                [label]="response()!.decision || 'UNKNOWN'"
+                color="info"
+              />
+            }
+
+            <div class="explanation-block">
+              <div><strong>User :</strong> {{ selectedUser()?.email || '—' }}</div>
+              <div><strong>Action :</strong> {{ form.controls.action.value }}</div>
+              <div><strong>Resource :</strong> {{ form.controls.resource.value }}</div>
+              <div><strong>Node :</strong> {{ form.controls.nodeId.value || '—' }}</div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card>
+          <mat-card-header><mat-card-title>Memberships trouvés</mat-card-title></mat-card-header>
+          <mat-card-content><pre>{{ prettyJson(listFromUnknown(response()!.memberships)) }}</pre></mat-card-content>
+        </mat-card>
+
+        <mat-card>
+          <mat-card-header><mat-card-title>Checks permissions</mat-card-title></mat-card-header>
+          <mat-card-content><pre>{{ prettyJson(listFromUnknown(response()!.permissionChecks)) }}</pre></mat-card-content>
+        </mat-card>
+
+        <mat-card>
+          <mat-card-header><mat-card-title>Policies applicables</mat-card-title></mat-card-header>
+          <mat-card-content><pre>{{ prettyJson(listFromUnknown(response()!.applicablePolicies)) }}</pre></mat-card-content>
+        </mat-card>
+
+        <mat-card>
+          <mat-card-header><mat-card-title>Policies matchées</mat-card-title></mat-card-header>
+          <mat-card-content><pre>{{ prettyJson(listFromUnknown(response()!.matchedPolicies)) }}</pre></mat-card-content>
+        </mat-card>
+
+        <mat-card>
+          <mat-card-header><mat-card-title>Réponse brute</mat-card-title></mat-card-header>
+          <mat-card-content><pre>{{ prettyJson(response()!.raw) }}</pre></mat-card-content>
+        </mat-card>
+      } @else {
+        <mat-card>
+          <mat-card-content class="placeholder-card">
+            Lance une analyse pour afficher le détail de décision IAM.
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </div>
+}

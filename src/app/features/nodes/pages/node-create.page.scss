@@ -1,0 +1,10 @@
+.form-grid {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

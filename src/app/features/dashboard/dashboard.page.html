@@ -1,0 +1,72 @@
+<app-page-header
+  title="Dashboard"
+  subtitle="Vue d’ensemble de la plateforme IAM et des principaux objets métier."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Chargement du dashboard..." />
+} @else if (!vm()) {
+  <app-empty-state
+    title="Impossible de charger le dashboard"
+    description="Les données de synthèse ne sont pas disponibles."
+    icon="error_outline"
+  />
+} @else {
+  <div class="stats-grid">
+    @for (stat of vm()!.stats; track stat.label) {
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-label">{{ stat.label }}</div>
+          <div class="stat-value">{{ stat.value }}</div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Derniers audits</mat-card-title>
+      <mat-card-subtitle>GET /audit-logs?page=1&limit=5</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (!vm()!.latestAudits.length) {
+        <app-empty-state
+          title="Aucun audit récent"
+          description="Le backend n’a retourné aucun élément."
+          icon="history"
+        />
+      } @else {
+        <table mat-table [dataSource]="vm()!.latestAudits" class="full-width">
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let row">{{ row.action }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="resource">
+            <th mat-header-cell *matHeaderCellDef>Ressource</th>
+            <td mat-cell *matCellDef="let row">{{ row.resource }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="result">
+            <th mat-header-cell *matHeaderCellDef>Résultat</th>
+            <td mat-cell *matCellDef="let row">
+              <app-status-chip
+                [label]="row.result"
+                [color]="row.result === 'success' ? 'success' : row.result === 'denied' ? 'warn' : 'info'"
+              />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Date</th>
+            <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'short' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      }
+    </mat-card-content>
+  </mat-card>
+}

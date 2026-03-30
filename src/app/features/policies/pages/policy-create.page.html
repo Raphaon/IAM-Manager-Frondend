@@ -1,0 +1,120 @@
+<app-page-header
+  title="Créer une policy"
+  subtitle="Formulaire branché sur POST /policies avec éditeur JSON simple pour conditions"
+>
+  <a mat-stroked-button routerLink="/policies">Retour</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des référentiels..." />
+} @else {
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <div class="grid-2">
+          <mat-form-field>
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="name" />
+            <mat-error>{{ getError('name') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Priorité</mat-label>
+            <input matInput type="number" formControlName="priority" />
+            <mat-error>{{ getError('priority') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field>
+          <mat-label>Description</mat-label>
+          <textarea matInput rows="3" formControlName="description"></textarea>
+          <mat-error>{{ getError('description') }}</mat-error>
+        </mat-form-field>
+
+        <div class="grid-3">
+          <mat-form-field>
+            <mat-label>Effect</mat-label>
+            <mat-select formControlName="effect">
+              @for (effect of effects; track effect) {
+                <mat-option [value]="effect">{{ effect }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ getError('effect') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Resource</mat-label>
+            <input matInput formControlName="resource" />
+            <mat-error>{{ getError('resource') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Action</mat-label>
+            <input matInput formControlName="action" />
+            <mat-error>{{ getError('action') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field>
+          <mat-label>Scope</mat-label>
+          <mat-select formControlName="scope">
+            @for (scope of scopes; track scope) {
+              <mat-option [value]="scope">{{ scope }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ getError('scope') }}</mat-error>
+        </mat-form-field>
+
+        <div class="grid-3">
+          <mat-form-field>
+            <mat-label>Applies to roles</mat-label>
+            <mat-select formControlName="roleIds" multiple>
+              @for (role of roles(); track role._id) {
+                <mat-option [value]="role._id">{{ role.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Applies to users</mat-label>
+            <mat-select formControlName="userIds" multiple>
+              @for (user of users(); track user._id) {
+                <mat-option [value]="user._id">{{ user.email }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Applies to nodes</mat-label>
+            <mat-select formControlName="nodeIds" multiple>
+              @for (node of nodes(); track node._id) {
+                <mat-option [value]="node._id">{{ node.name }} — {{ node.path }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field>
+          <mat-label>Conditions JSON</mat-label>
+          <textarea matInput rows="12" formControlName="conditionsText"></textarea>
+          <mat-hint>Exemple : {{ '{' }}"classification": "public"{{ '}' }}</mat-hint>
+          <mat-error>{{ getError('conditionsText') }}</mat-error>
+        </mat-form-field>
+
+        @if (jsonError()) {
+          <div class="json-error">{{ jsonError() }}</div>
+        }
+
+        <mat-slide-toggle formControlName="isActive">
+          Policy active
+        </mat-slide-toggle>
+
+        <div class="actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Création...' : 'Créer' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

@@ -1,0 +1,62 @@
+<app-page-header
+  title="Roles"
+  subtitle="Liste des rôles via GET /roles"
+>
+  <a mat-flat-button color="primary" routerLink="/roles/new">Créer un rôle</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des rôles..." />
+} @else if (!hasData()) {
+  <app-empty-state
+    title="Aucun rôle"
+    description="Le backend n’a retourné aucun rôle."
+    icon="security"
+  />
+} @else {
+  <mat-card>
+    <mat-card-content>
+      <table mat-table [dataSource]="roles()" class="full-width">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Nom</th>
+          <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let row">{{ row.description || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="isSystem">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let row">
+            <app-status-chip
+              [label]="row.isSystem ? 'System' : 'Custom'"
+              [color]="row.isSystem ? 'info' : 'success'"
+            />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="permissionsCount">
+          <th mat-header-cell *matHeaderCellDef>Permissions</th>
+          <td mat-cell *matCellDef="let row">{{ permissionCount(row) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Créé le</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'short' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            <a mat-stroked-button color="primary" [routerLink]="['/roles', row._id]">Voir détail</a>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+}

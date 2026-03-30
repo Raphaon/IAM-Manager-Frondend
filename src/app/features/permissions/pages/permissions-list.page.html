@@ -1,0 +1,50 @@
+<app-page-header
+  title="Permissions"
+  subtitle="Liste des permissions via GET /permissions"
+>
+  <a mat-flat-button color="primary" routerLink="/permissions/new">Créer une permission</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des permissions..." />
+} @else if (!hasData()) {
+  <app-empty-state
+    title="Aucune permission"
+    description="Le backend n’a retourné aucune permission."
+    icon="vpn_key"
+  />
+} @else {
+  <mat-card>
+    <mat-card-content>
+      <table mat-table [dataSource]="permissions()" class="full-width">
+        <ng-container matColumnDef="key">
+          <th mat-header-cell *matHeaderCellDef>Key</th>
+          <td mat-cell *matCellDef="let row">{{ row.key }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="resource">
+          <th mat-header-cell *matHeaderCellDef>Resource</th>
+          <td mat-cell *matCellDef="let row">{{ resourceLabel(row.resourceId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let row">{{ row.action }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let row">{{ row.description || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Créé le</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'short' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+}

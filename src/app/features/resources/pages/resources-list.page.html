@@ -1,0 +1,62 @@
+<app-page-header
+  title="Resources"
+  subtitle="Liste des ressources via GET /resources"
+>
+  <a mat-flat-button color="primary" routerLink="/resources/new">Créer une ressource</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des resources..." />
+} @else if (!hasData()) {
+  <app-empty-state
+    title="Aucune ressource"
+    description="Le backend n’a retourné aucune ressource."
+    icon="inventory_2"
+  />
+} @else {
+  <mat-card>
+    <mat-card-content>
+      <table mat-table [dataSource]="resources()" class="full-width">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Nom</th>
+          <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let row">{{ row.description || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="allowedActions">
+          <th mat-header-cell *matHeaderCellDef>Actions autorisées</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-chip-set>
+              @for (action of row.allowedActions; track action) {
+                <mat-chip>{{ action }}</mat-chip>
+              }
+            </mat-chip-set>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="allowedFields">
+          <th mat-header-cell *matHeaderCellDef>Champs autorisés</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-chip-set>
+              @for (field of row.allowedFields; track field) {
+                <mat-chip>{{ field }}</mat-chip>
+              }
+            </mat-chip-set>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Créé le</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'short' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+}

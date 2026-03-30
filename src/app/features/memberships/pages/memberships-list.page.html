@@ -1,0 +1,67 @@
+<app-page-header
+  title="Memberships"
+  subtitle="Liste des memberships via GET /memberships"
+>
+  <a mat-flat-button color="primary" routerLink="/memberships/new">Créer un membership</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des memberships..." />
+} @else if (!hasData()) {
+  <app-empty-state
+    title="Aucun membership"
+    description="Le backend n’a retourné aucun membership."
+    icon="badge"
+  />
+} @else {
+  <mat-card>
+    <mat-card-content>
+      <table mat-table [dataSource]="memberships()" class="full-width">
+        <ng-container matColumnDef="user">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let row">{{ userLabel(row.userId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="node">
+          <th mat-header-cell *matHeaderCellDef>Node</th>
+          <td mat-cell *matCellDef="let row">{{ nodeLabel(row.nodeId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Role</th>
+          <td mat-cell *matCellDef="let row">{{ roleLabel(row.roleId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <app-status-chip
+              [label]="row.status"
+              [color]="row.status === 'active' ? 'success' : 'warn'"
+            />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="inherits">
+          <th mat-header-cell *matHeaderCellDef>Descendants</th>
+          <td mat-cell *matCellDef="let row">{{ row.inheritsToDescendants ? 'Oui' : 'Non' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Créé le</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'short' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            <a mat-stroked-button color="primary" [routerLink]="['/memberships', row._id]">Voir détail</a>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+}

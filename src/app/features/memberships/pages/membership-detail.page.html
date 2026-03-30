@@ -1,0 +1,60 @@
+<app-page-header
+  title="Détail membership"
+  subtitle="Vue consolidée user / node / role à partir de GET /memberships/:id"
+>
+  <a mat-stroked-button routerLink="/memberships">Retour</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement du membership..." />
+} @else if (!vm()) {
+  <app-empty-state
+    title="Membership introuvable"
+    description="Aucune donnée disponible pour cet identifiant."
+    icon="badge"
+  />
+} @else {
+  <div class="detail-grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Lien d’accès</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="detail-stack">
+        <div><strong>User :</strong> {{ vm()!.user?.email || '—' }}</div>
+        <div><strong>Node :</strong> {{ vm()!.node?.name || '—' }}</div>
+        <div><strong>Path :</strong> {{ vm()!.node?.path || '—' }}</div>
+        <div><strong>Role :</strong> {{ vm()!.role?.name || '—' }}</div>
+        <div>
+          <strong>Status :</strong>
+          <app-status-chip
+            [label]="vm()!.membership.status"
+            [color]="vm()!.membership.status === 'active' ? 'success' : 'warn'"
+          />
+        </div>
+        <div><strong>Héritage descendants :</strong> {{ vm()!.membership.inheritsToDescendants ? 'Oui' : 'Non' }}</div>
+        <div><strong>Créé le :</strong> {{ vm()!.membership.createdAt | date:'short' }}</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Lecture IAM</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="detail-stack">
+        <div>
+          Ce membership lie un utilisateur à un rôle sur un nœud organisationnel.
+        </div>
+        <div>
+          Les permissions effectives dépendent :
+        </div>
+        <div>• des permissions liées au rôle</div>
+        <div>• du scope du nœud</div>
+        <div>• de l’héritage descendant</div>
+        <div>• des policies allow/deny applicables</div>
+        <div>
+          Pour une analyse de décision finale, utilise l’écran Debug IAM.
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

@@ -1,0 +1,93 @@
+<app-page-header
+  title="Détail node"
+  subtitle="Vue détail + memberships via GET /nodes/:id et GET /memberships/node/:nodeId"
+>
+  <a mat-stroked-button routerLink="/nodes">Retour</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement du node..." />
+} @else if (!vm()) {
+  <app-empty-state
+    title="Node introuvable"
+    description="Aucune donnée disponible pour cet identifiant."
+    icon="account_tree"
+  />
+} @else {
+  <div class="detail-grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Informations</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="detail-stack">
+        <div><strong>Nom :</strong> {{ vm()!.node.name }}</div>
+        <div><strong>Type :</strong> {{ vm()!.node.type }}</div>
+        <div><strong>Path :</strong> <code>{{ vm()!.node.path }}</code></div>
+        <div><strong>Parent ID :</strong> {{ vm()!.node.parentId || '—' }}</div>
+        <div><strong>Ancestors :</strong> {{ vm()!.node.ancestors.join(' > ') || '—' }}</div>
+        <div>
+          <strong>Statut :</strong>
+          <app-status-chip
+            [label]="vm()!.node.isActive ? 'Active' : 'Inactive'"
+            [color]="vm()!.node.isActive ? 'success' : 'warn'"
+          />
+        </div>
+        <div><strong>Créé le :</strong> {{ vm()!.node.createdAt | date:'short' }}</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Metadata</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <pre>{{ prettyJson(vm()!.node.metadata) }}</pre>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card class="memberships-card">
+    <mat-card-header>
+      <mat-card-title>Memberships liés</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (!vm()!.memberships.length) {
+        <app-empty-state
+          title="Aucun membership"
+          description="Aucun membership lié à ce node n’a été retourné."
+          icon="badge"
+        />
+      } @else {
+        <table mat-table [dataSource]="vm()!.memberships" class="full-width">
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef>User</th>
+            <td mat-cell *matCellDef="let row">{{ userLabel(row.userId) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Role</th>
+            <td mat-cell *matCellDef="let row">{{ roleLabel(row.roleId) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let row">
+              <app-status-chip
+                [label]="row.status"
+                [color]="row.status === 'active' ? 'success' : 'warn'"
+              />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="inherits">
+            <th mat-header-cell *matHeaderCellDef>Héritage descendants</th>
+            <td mat-cell *matCellDef="let row">{{ row.inheritsToDescendants ? 'Oui' : 'Non' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      }
+    </mat-card-content>
+  </mat-card>
+}

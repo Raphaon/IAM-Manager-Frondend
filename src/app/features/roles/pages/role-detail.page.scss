@@ -1,0 +1,32 @@
+.detail-grid {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.detail-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.assign-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: start;
+}
+
+.full-width {
+  width: 100%;
+}
+
+@media (max-width: 992px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .assign-grid {
+    grid-template-columns: 1fr;
+  }
+}

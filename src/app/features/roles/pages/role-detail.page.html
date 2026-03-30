@@ -1,0 +1,104 @@
+<app-page-header
+  title="Détail rôle"
+  subtitle="Permissions liées via GET /roles/:roleId/permissions et assignation via POST /roles/:roleId/permissions/:permissionId"
+>
+  <a mat-stroked-button routerLink="/roles">Retour</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement du rôle..." />
+} @else if (!vm()?.role) {
+  <app-empty-state
+    title="Rôle introuvable"
+    description="Impossible d’associer cet identifiant à un rôle listé."
+    icon="security"
+  />
+} @else {
+  <div class="detail-grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Informations</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="detail-stack">
+        <div><strong>Nom :</strong> {{ vm()!.role!.name }}</div>
+        <div><strong>Description :</strong> {{ vm()!.role!.description || '—' }}</div>
+        <div>
+          <strong>Type :</strong>
+          <app-status-chip
+            [label]="vm()!.role!.isSystem ? 'System' : 'Custom'"
+            [color]="vm()!.role!.isSystem ? 'info' : 'success'"
+          />
+        </div>
+        <div><strong>Créé le :</strong> {{ vm()!.role!.createdAt | date:'short' }}</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Ajouter une permission existante</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="assign-grid">
+        <mat-form-field>
+          <mat-label>Permission</mat-label>
+          <mat-select [value]="selectedPermissionId()" (valueChange)="selectedPermissionId.set($event)">
+            @for (permission of availablePermissions(); track permission._id) {
+              <mat-option [value]="permission._id">
+                {{ permission.key }} — {{ permission.description || 'sans description' }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          (click)="assignPermission()"
+          [disabled]="!selectedPermissionId()"
+        >
+          Assigner
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Permissions du rôle</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (!vm()!.assignedPermissions.length) {
+        <app-empty-state
+          title="Aucune permission liée"
+          description="GET /roles/:roleId/permissions n’a retourné aucun élément."
+          icon="vpn_key_off"
+        />
+      } @else {
+        <table mat-table [dataSource]="vm()!.assignedPermissions" class="full-width">
+          <ng-container matColumnDef="key">
+            <th mat-header-cell *matHeaderCellDef>Key</th>
+            <td mat-cell *matCellDef="let row">{{ row.key }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="resource">
+            <th mat-header-cell *matHeaderCellDef>Resource</th>
+            <td mat-cell *matCellDef="let row">{{ resourceLabel(row.resourceId) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let row">{{ row.action }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let row">{{ row.description || '—' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      }
+    </mat-card-content>
+  </mat-card>
+}

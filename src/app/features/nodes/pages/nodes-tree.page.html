@@ -1,0 +1,36 @@
+<app-page-header
+  title="Nodes Tree"
+  subtitle="Arborescence organisationnelle via GET /nodes/tree"
+>
+  <a mat-stroked-button routerLink="/nodes">Retour liste</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement de l’arborescence..." />
+} @else if (!treeData().length) {
+  <app-empty-state
+    title="Arborescence vide"
+    description="Aucun nœud n’a été retourné par GET /nodes/tree."
+    icon="account_tree"
+  />
+} @else {
+  <mat-tree #tree [dataSource]="treeData()" [childrenAccessor]="childrenAccessor" class="nodes-tree">
+    <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+      <button mat-button type="button" (click)="openNode(node)">
+        {{ node.name }} <span class="node-type">({{ node.type }})</span>
+      </button>
+    </mat-tree-node>
+
+    <mat-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding matTreeNodeToggle>
+      <button mat-icon-button matTreeNodeToggle [attr.aria-label]="'Basculer ' + node.name">
+        <span class="material-icons">
+          {{ tree.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
+        </span>
+      </button>
+
+      <button mat-button type="button" (click)="openNode(node)">
+        {{ node.name }} <span class="node-type">({{ node.type }})</span>
+      </button>
+    </mat-tree-node>
+  </mat-tree>
+}

@@ -1,0 +1,64 @@
+<app-page-header
+  title="Détail policy"
+  subtitle="Affichage lisible d’une policy et rendu pretty JSON des conditions"
+>
+  <a mat-stroked-button routerLink="/policies">Retour</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement de la policy..." />
+} @else if (!policy()) {
+  <app-empty-state
+    title="Policy introuvable"
+    description="Aucune donnée disponible pour cet identifiant."
+    icon="gavel"
+  />
+} @else {
+  <div class="detail-grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Informations</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="detail-stack">
+        <div><strong>Nom :</strong> {{ policy()!.name }}</div>
+        <div><strong>Description :</strong> {{ policy()!.description || '—' }}</div>
+        <div>
+          <strong>Effect :</strong>
+          <app-status-chip
+            [label]="policy()!.effect"
+            [color]="policy()!.effect === 'allow' ? 'success' : 'warn'"
+          />
+        </div>
+        <div><strong>Resource :</strong> {{ policy()!.resource }}</div>
+        <div><strong>Action :</strong> {{ policy()!.action }}</div>
+        <div><strong>Scope :</strong> {{ policy()!.scope }}</div>
+        <div><strong>Priority :</strong> {{ policy()!.priority }}</div>
+        <div>
+          <strong>État :</strong>
+          <app-status-chip
+            [label]="policy()!.isActive ? 'Active' : 'Inactive'"
+            [color]="policy()!.isActive ? 'success' : 'warn'"
+          />
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>AppliesTo</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <pre>{{ prettyJson(policy()!.appliesTo) }}</pre>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Conditions JSON</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <pre>{{ prettyJson(policy()!.conditions) }}</pre>
+    </mat-card-content>
+  </mat-card>
+}

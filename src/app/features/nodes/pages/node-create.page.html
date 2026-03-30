@@ -1,0 +1,41 @@
+<app-page-header
+  title="Créer un node"
+  subtitle="Formulaire branché sur POST /nodes"
+>
+  <a mat-stroked-button routerLink="/nodes">Retour</a>
+</app-page-header>
+
+<mat-card>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+      <mat-form-field>
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="name" />
+        <mat-error>{{ getError('name') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type">
+          @for (type of nodeTypes; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ getError('type') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Parent ID (optionnel)</mat-label>
+        <input matInput formControlName="parentId" />
+        <mat-hint>Le contrat backend n’expose pas de recherche dédiée de parent. Saisie libre prudente.</mat-hint>
+        <mat-error>{{ getError('parentId') }}</mat-error>
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Création...' : 'Créer' }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

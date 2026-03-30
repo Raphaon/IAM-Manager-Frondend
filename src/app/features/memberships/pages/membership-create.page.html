@@ -1,0 +1,72 @@
+<app-page-header
+  title="Créer un membership"
+  subtitle="Formulaire branché sur POST /memberships"
+>
+  <a mat-stroked-button routerLink="/memberships">Retour</a>
+</app-page-header>
+
+@if (loading()) {
+  <app-loading-state message="Chargement des référentiels..." />
+} @else if (!users().length || !nodes().length || !roles().length) {
+  <app-empty-state
+    title="Référentiels incomplets"
+    description="Il faut des users, nodes et roles existants pour créer un membership."
+    icon="badge"
+  />
+} @else {
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <mat-form-field>
+          <mat-label>User</mat-label>
+          <mat-select formControlName="userId">
+            @for (user of users(); track user._id) {
+              <mat-option [value]="user._id">{{ user.email }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ getError('userId') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Node</mat-label>
+          <mat-select formControlName="nodeId">
+            @for (node of nodes(); track node._id) {
+              <mat-option [value]="node._id">{{ node.name }} — {{ node.path }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ getError('nodeId') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Role</mat-label>
+          <mat-select formControlName="roleId">
+            @for (role of roles(); track role._id) {
+              <mat-option [value]="role._id">{{ role.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ getError('roleId') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ status }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ getError('status') }}</mat-error>
+        </mat-form-field>
+
+        <mat-slide-toggle formControlName="inheritsToDescendants">
+          Hériter vers les descendants
+        </mat-slide-toggle>
+
+        <div class="actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Création...' : 'Créer' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
